@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OK-V 100</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <style>
+        :root {
+            --background-color: #331a00; /* brown */
+            --text-color: #dfbf9f;       /* User-requested color */
+            --accent-color: #f7a400;     /* Vibrant Orange/Yellow */
+            --primary-blue:  #ac7339;     /* Dark Grey for Borders */
+            --step-on-color: var(--accent-color);
+            --playhead-color: #ffffff;   /* White for highlights */
+            --knob-color:  #734d26  ;      /* Medium Grey */
+            --red-accent: #c0392b;       /* Red from screenshot */
+            --blue-accent: #2980b9;      /* Blue from screenshot */
+        }
+
+        html {
+            background-color: var(--background-color);
+        }
+
+        body {
+            font-family: 'Poppins', 'Futura', sans-serif;
+            font-weight: 700;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 40px 20px;
+            box-sizing: border-box;
+            gap: 20px;
+            user-select: none;
+        }
+
+        #app-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            width: 100%;
+            max-width: 1100px;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        #how-to-link {
+            font-size: 1rem;
+            color: var(--text-color);
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: -10px;
+        }
+        
+        #players-section {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .player-unit {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            min-width: 0; 
+        }
+        
+        .player-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            background: #000;
+            border: 2px solid var(--primary-blue);
+        }
+
+        .player {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .video-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .youtube-url {
+            flex-grow: 1;
+            padding: 10px;
+            font-family: inherit;
+            background: var(--primary-blue);
+            border: none;
+            color: var(--text-color);
+            font-size: 14px;
+        }
+        .youtube-url::placeholder {
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+        .control-btn {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: inherit;
+            border: none;
+            background-color: #8c6820;
+            color: var(--text-color);
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        #load-session-input {
+            display: none;
+        }
+
+        #sequencer-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .track {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .track-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .track-label {
+            font-size: 1.2rem;
+            text-transform: uppercase;
+        }
+
+        .track-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-knob {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            position: relative;
+            cursor: ns-resize;
+        }
+        
+        .control-knob-indicator {
+            width: 2px;
+            height: 50%;
+            position: absolute;
+            bottom: 50%;
+            left: calc(50% - 1px);
+            transform-origin: 50% 100%;
+        }
+        
+        .volume-knob {
+            background-color: var(--red-accent);
+        }
+        .volume-knob-indicator {
+            background: white;
+        }
+
+        .nudge-knob {
+            background-color: var(--blue-accent);
+        }
+        .nudge-knob-indicator {
+            background: white;
+        }
+
+        .pattern-knob {
+            background-color: var(--accent-color);
+        }
+        .pattern-knob-indicator {
+            background: var(--knob-color);
+        }
+
+        .control-value {
+            font-size: 0.8rem;
+            min-width: 45px;
+            text-align: left;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 8px;
+            flex-grow: 1;
+        }
+
+        .jump-step-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .jump-knob {
+            width: 40px;
+            height: 40px;
+            background-color: var(--knob-color);
+            border-radius: 50%;
+            position: relative;
+            cursor: ns-resize;
+        }
+
+        .jump-knob-indicator {
+            width: 4px;
+            height: 50%;
+            background: var(--text-color);
+            position: absolute;
+            bottom: 50%;
+            left: calc(50% - 2px);
+            transform-origin: 50% 100%;
+        }
+
+        .step {
+            width: 100%;
+            padding-bottom: 100%;
+            background-color: transparent;
+            border: 2px solid var(--accent-color);
+            box-sizing: border-box;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .step-content {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1rem;
+            color: var(--text-color);
+            pointer-events: none;
+        }
+
+        .step.active {
+            background-color: var(--step-on-color);
+            border-color: var(--step-on-color);
+        }
+
+        .step.active .step-content {
+            color: var(--background-color);
+        }
+
+        .step.playing::after {
+            content: '';
+            position: absolute;
+            top: -5px; left: -5px; right: -5px; bottom: -5px;
+            border: 3px solid var(--playhead-color);
+            z-index: 10;
+        }
+
+        #controls {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap; 
+        }
+        
+        #tempo-knob-container {
+            text-align: center;
+        }
+
+        #knob {
+            width: 100px;
+            height: 100px;
+            background: var(--knob-color);
+            border-radius: 50%;
+            position: relative;
+            cursor: ns-resize;
+            border: 3px solid var(--primary-blue);
+        }
+        #knob-indicator {
+            width: 6px;
+            height: 50%;
+            background: var(--text-color);
+            position: absolute;
+            bottom: 50%;
+            left: calc(50% - 3px);
+            transform-origin: 50% 100%;
+        }
+        #tempo-value {
+            margin-top: 10px;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+        }
+
+        #modal-container {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 50px;
+        }
+
+        #modal-content {
+            background-color: var(--primary-blue);
+            color: var(--text-color);
+            padding: 30px;
+            border: 2px solid var(--playhead-color);
+            width: 80%;
+            max-width: 600px;
+            font-weight: normal;
+        }
+
+        #close-modal {
+            color: var(--text-color);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #modal-content h2 { margin-top: 0; }
+        #modal-content p, #modal-content ul { line-height: 1.6; }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 10px;
+            }
+            #players-section {
+                flex-direction: column;
+            }
+            .steps {
+                grid-template-columns: repeat(8, 1fr);
+                gap: 5px;
+            }
+            #controls {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app-container">
+        <h1>OK-V 100</h1>
+        <div id="how-to-link">How To</div>
+
+        <div id="players-section">
+            <div class="player-unit">
+                <div class="player-container">
+                    <div id="player1" class="player"></div>
+                </div>
+                <div class="video-controls">
+                    <input type="text" id="youtube-url-1" class="youtube-url" placeholder="Player 1 URL...">
+                    <button id="load-video-btn-1" class="control-btn">Load</button>
+                </div>
+            </div>
+            <div class="player-unit">
+                <div class="player-container">
+                    <div id="player2" class="player"></div>
+                </div>
+                <div class="video-controls">
+                    <input type="text" id="youtube-url-2" class="youtube-url" placeholder="Player 2 URL...">
+                    <button id="load-video-btn-2" class="control-btn">Load</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="sequencer-section">
+            <div class="track">
+                <div class="track-header">
+                    <div class="track-label">Jump (Player 1)</div>
+                    <div class="track-controls">
+                        <div class="control-group">
+                            <div class="control-knob pattern-knob" id="jump1-pattern-knob">
+                                <div class="control-knob-indicator pattern-knob-indicator"></div>
+                            </div>
+                            <div class="control-value" id="jump1-pattern-value">P 1</div>
+                        </div>
+                        <div class="control-group">
+                            <div class="control-knob nudge-knob" id="jump1-nudge-knob">
+                                <div class="control-knob-indicator nudge-knob-indicator"></div>
+                            </div>
+                            <div class="control-value" id="jump1-nudge-value">0.0%</div>
+                        </div>
+                        <div class="control-group">
+                            <div class="control-knob volume-knob" id="jump1-volume-knob">
+                                <div class="control-knob-indicator volume-knob-indicator"></div>
+                            </div>
+                            <div class="control-value" id="jump1-volume-value">100</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="steps" id="jump_1-track"></div>
+            </div>
+            <div class="track">
+                <div class="track-header">
+                    <div class="track-label">Jump 2 (Player 2)</div>
+                    <div class="track-controls">
+                         <div class="control-group">
+                            <div class="control-knob pattern-knob" id="jump2-pattern-knob">
+                                <div class="control-knob-indicator pattern-knob-indicator"></div>
+                            </div>
+                            <div class="control-value" id="jump2-pattern-value">P 1</div>
+                        </div>
+                        <div class="control-group">
+                            <div class="control-knob nudge-knob" id="jump2-nudge-knob">
+                                <div class="control-knob-indicator nudge-knob-indicator"></div>
+                            </div>
+                            <div class="control-value" id="jump2-nudge-value">0.0%</div>
+                        </div>
+                        <div class="control-group">
+                            <div class="control-knob volume-knob" id="jump2-volume-knob">
+                                <div class="control-knob-indicator volume-knob-indicator"></div>
+                            </div>
+                            <div class="control-value" id="jump2-volume-value">100</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="steps" id="jump_2-track"></div>
+            </div>
+            <div class="track">
+                <div class="track-header">
+                    <div class="track-label">Kick</div>
+                    <div class="track-controls">
+                        <div class="control-group">
+                            <div class="control-knob volume-knob" id="kick-volume-knob">
+                                <div class="control-knob-indicator volume-knob-indicator"></div>
+                            </div>
+                            <div class="control-value" id="kick-volume-value">0 dB</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="steps" id="kick-track"></div>
+            </div>
+            <div class="track">
+                <div class="track-header">
+                    <div class="track-label">Hat</div>
+                     <div class="track-controls">
+                        <div class="control-group">
+                            <div class="control-knob nudge-knob" id="closed_hat-pitch-knob">
+                                <div class="control-knob-indicator nudge-knob-indicator"></div>
+                            </div>
+                            <div class="control-value" id="closed_hat-pitch-value">0%</div>
+                        </div>
+                        <div class="control-group">
+                            <div class="control-knob volume-knob" id="closed_hat-volume-knob">
+                                <div class="control-knob-indicator volume-knob-indicator"></div>
+                            </div>
+                            <div class="control-value" id="closed_hat-volume-value">-6 dB</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="steps" id="closed_hat-track"></div>
+            </div>
+            <div class="track">
+                <div class="track-header">
+                    <div class="track-label">Clap</div>
+                     <div class="track-controls">
+                        <div class="control-group">
+                            <div class="control-knob nudge-knob" id="clap-pitch-knob">
+                                <div class="control-knob-indicator nudge-knob-indicator"></div>
+                            </div>
+                            <div class="control-value" id="clap-pitch-value">0%</div>
+                        </div>
+                        <div class="control-group">
+                            <div class="control-knob volume-knob" id="clap-volume-knob">
+                                <div class="control-knob-indicator volume-knob-indicator"></div>
+                            </div>
+                            <div class="control-value" id="clap-volume-value">-3 dB</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="steps" id="clap-track"></div>
+            </div>
+        </div>
+
+        <div id="controls">
+            <button id="play-stop-btn" class="control-btn">Play</button>
+            <div id="tempo-knob-container">
+                <div id="knob">
+                    <div id="knob-indicator"></div>
+                </div>
+                <div id="tempo-value">120 BPM</div>
+            </div>
+            <button id="save-session-btn" class="control-btn">Save</button>
+            <label for="load-session-input" id="load-session-label" class="control-btn">Load</label>
+            <input type="file" id="load-session-input" accept=".json">
+        </div>
+    </div>
+
+    <div id="modal-container">
+        <div id="modal-content">
+            <span id="close-modal">&times;</span>
+            <h2>How to Use OK-V 100</h2>
+            <p><strong>1. Load Videos:</strong> Paste any YouTube URL into the input boxes and click 'Load'.</p>
+            <p><strong>2. Create a Beat:</strong> Click the yellow outlines in the KICK and CLOSED HAT rows to program a drum pattern.</p>
+            <p><strong>3. Program Jumps & Patterns:</strong> Use the yellow "Pattern" knob to switch between 8 independent patterns for each JUMP track. The large knobs below each step set the coarse jump point (0-9) for the selected pattern.</p>
+            <p><strong>4. Fine-Tune with Nudge:</strong> Use the small, blue "Nudge" knob in the track header to finely adjust the start point for that video by +/- 9.9%. <strong>Each pattern now has its own nudge value!</strong></p>
+            <p><strong>5. Mix Your Sound:</strong> Use the small red volume knobs to adjust the volume for each individual part (desktop only).</p>
+            <p><strong>6. Play:</strong> Press the PLAY button or hit the SPACEBAR to start.</p>
+            <p><strong>7. Keyboard Shortcuts:</strong> Use the <strong>Arrow Keys</strong> to switch patterns on the JUMP tracks (Left/Right for Player 1, Up/Down for Player 2).</p>
+            <p><strong>8. Save/Load Session:</strong> Use the SAVE button to download a file containing your entire session. Use the LOAD button to select that file and restore your work.</p>
+            <hr>
+            <p><strong>NOTE FOR MOBILE:</strong>
+                <ul>
+	            <li>Your phone cannot be in "Silent Mode" if you are using the phone's speaker.</li>
+                    <li>Before the sequencer can control the videos, you must tap the red YouTube play icon on each video player once.</li>
+                    <li>Due to system limitations, only one video can play sound at a time and JUMP track volume cannot be changed. The app works best on a desktop browser.</li>
+                    </li>
+
+                </ul>
+            </p>
+        </div>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let ytPlayer1, ytPlayer2;
+            const instruments = ['Kick', 'Closed_Hat', 'Clap'];
+            let drumSequence;
+            let isPlaying = false;
+            
+            const NUM_PATTERNS = 8;
+            let currentJump1Pattern = 0;
+            let currentJump2Pattern = 0;
+            
+            let jump1Patterns = Array(NUM_PATTERNS).fill(null).map(() => Array(16).fill(false));
+            let jump2Patterns = Array(NUM_PATTERNS).fill(null).map(() => Array(16).fill(false));
+            let jump1KnobPatterns = Array(NUM_PATTERNS).fill(null).map(() => Array(16).fill(0));
+            let jump2KnobPatterns = Array(NUM_PATTERNS).fill(null).map(() => Array(16).fill(0));
+            let jump1NudgePatterns = Array(NUM_PATTERNS).fill(0);
+            let jump2NudgePatterns = Array(NUM_PATTERNS).fill(0);
+
+            let activeKnobUpdate = null;
+            let knobStartData = {};
+
+            const setupPlayerControls = (playerNum, playerInstance) => {
+                const loadBtn = document.getElementById(`load-video-btn-${playerNum}`);
+                const urlInput = document.getElementById(`youtube-url-${playerNum}`);
+                loadBtn.addEventListener('click', () => {
+                    const url = urlInput.value;
+                    const videoId = url.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/)?.[2];
+                    if (videoId && playerInstance && typeof playerInstance.cueVideoById === 'function') {
+                        playerInstance.cueVideoById(videoId);
+                    }
+                });
+            };
+
+            window.onYouTubeIframeAPIReady = function() {
+                const defaultVideoId1 = 'CX-Y-6kw8HU';
+                const defaultVideoId2 = 'DsNZy0r5cD4';
+                ytPlayer1 = new YT.Player('player1', {
+                    height: '100%', width: '100%', 
+                    videoId: defaultVideoId1,
+                    playerVars: { 'playsinline': 1, 'controls': 1, 'modestbranding': 1, 'disablekb': 1, 'fs': 0 },
+                    events: { 'onReady': (event) => {
+                        setupPlayerControls(1, event.target);
+                        setupPlayerVolumeKnob('jump1-volume-knob', event.target);
+                    }}
+                });
+                ytPlayer2 = new YT.Player('player2', {
+                    height: '100%', width: '100%', 
+                    videoId: defaultVideoId2,
+                    playerVars: { 'playsinline': 1, 'controls': 1, 'modestbranding': 1, 'disablekb': 1, 'fs': 0 },
+                    events: { 'onReady': (event) => {
+                        setupPlayerControls(2, event.target);
+                        setupPlayerVolumeKnob('jump2-volume-knob', event.target);
+                    }}
+                });
+            }
+
+            // --- Create synth and filter for Closed Hat ---
+            const closedHatSynth = new Tone.NoiseSynth({
+                noise: { type: "white" },
+                envelope: { attack: 0.001, decay: 0.15, sustain: 0, release: 0.1 }
+            });
+            const closedHatFilter = new Tone.Filter(8000, "highpass");
+            closedHatSynth.chain(closedHatFilter, Tone.Destination);
+
+            // --- Create synth and filter for Clap ---
+            const clapSynth = new Tone.NoiseSynth({
+                noise: { type: 'white' },
+                envelope: { attack: 0.001, decay: 0.08, sustain: 0.05, release: 0.2, }
+            });
+            const clapFilter = new Tone.Filter(1500, "bandpass");
+            clapFilter.Q.value = 4;
+            clapSynth.chain(clapFilter, Tone.Destination);
+
+            const synths = {
+                Kick: new Tone.MembraneSynth().toDestination(),
+                Closed_Hat: closedHatSynth,
+                Clap: clapSynth,
+                _filters: {
+                    Closed_Hat: closedHatFilter,
+                    Clap: clapFilter
+                }
+            };
+            
+            synths.Closed_Hat.volume.value = -6;
+            synths.Clap.volume.value = 0;
+
+            function createGrid() {
+                drumSequence = drumSequence || Array(instruments.length).fill(null).map(() => Array(16).fill(false));
+                createJumpTrack('jump_1-track', jump1Patterns[currentJump1Pattern], jump1KnobPatterns[currentJump1Pattern]);
+                createJumpTrack('jump_2-track', jump2Patterns[currentJump2Pattern], jump2KnobPatterns[currentJump2Pattern]);
+                instruments.forEach((id, trackIndex) => {
+                    const trackDiv = document.getElementById(`${id.toLowerCase()}-track`);
+                    trackDiv.innerHTML = ''; 
+                    for (let i = 0; i < 16; i++) {
+                        const step = document.createElement('div');
+                        step.classList.add('step');
+                        step.dataset.step = i;
+                        step.dataset.track = trackIndex;
+                        if (drumSequence[trackIndex] && drumSequence[trackIndex][i]) {
+                            step.classList.add('active');
+                        }
+                        step.addEventListener('click', toggleDrumStep);
+                        trackDiv.appendChild(step);
+                    }
+                });
+            }
+            
+            function createJumpTrack(trackId, sequenceArray, knobValuesArray) {
+                const trackDiv = document.getElementById(trackId);
+                trackDiv.innerHTML = '';
+                for (let i = 0; i < 16; i++) {
+                    const wrapper = document.createElement('div');
+                    wrapper.classList.add('jump-step-wrapper');
+                    const knob = document.createElement('div');
+                    knob.classList.add('jump-knob');
+                    knob.dataset.step = i;
+                    const indicator = document.createElement('div');
+                    indicator.classList.add('jump-knob-indicator');
+                    const step = document.createElement('div');
+                    step.classList.add('step');
+                    step.dataset.step = i;
+                    if (sequenceArray[i]) {
+                        step.classList.add('active');
+                    }
+                    step.addEventListener('click', () => {
+                        sequenceArray[i] = !sequenceArray[i];
+                        step.classList.toggle('active', sequenceArray[i]);
+                    });
+                    const content = document.createElement('div');
+                    content.classList.add('step-content');
+                    knob.appendChild(indicator);
+                    step.appendChild(content);
+                    wrapper.appendChild(knob);
+                    wrapper.appendChild(step);
+                    trackDiv.appendChild(wrapper);
+                    setupJumpKnob(knob, i, knobValuesArray);
+                }
+            }
+            
+            function toggleDrumStep(e) {
+                const { track, step } = e.currentTarget.dataset;
+                drumSequence[track][step] = !drumSequence[track][step];
+                e.currentTarget.classList.toggle('active', drumSequence[track][step]);
+            }
+            
+            const sequence = new Tone.Sequence((time, col) => {
+                instruments.forEach((instrument, i) => {
+                    if (drumSequence[i][col]) {
+                        switch(instrument) {
+                            case 'Kick': synths.Kick.triggerAttackRelease('C1', '8n', time); break;
+                            case 'Closed_Hat': synths.Closed_Hat.triggerAttackRelease('8n', time); break;
+                            case 'Clap': synths.Clap.triggerAttackRelease('8n', time); break;
+                        }
+                    }
+                });
+                if (jump1Patterns[currentJump1Pattern][col] && ytPlayer1 && typeof ytPlayer1.getDuration === 'function') {
+                    const jumpValue = jump1KnobPatterns[currentJump1Pattern][col];
+                    const duration = ytPlayer1.getDuration();
+                    if (duration > 0) {
+                        const nudge = jump1NudgePatterns[currentJump1Pattern];
+                        const finalPosition = (duration * (jumpValue / 10)) + (duration * (nudge / 100));
+                        ytPlayer1.seekTo(Math.max(0, finalPosition), true);
+                        ytPlayer1.playVideo();
+                    }
+                }
+                if (jump2Patterns[currentJump2Pattern][col] && ytPlayer2 && typeof ytPlayer2.getDuration === 'function') {
+                    const jumpValue = jump2KnobPatterns[currentJump2Pattern][col];
+                    const duration = ytPlayer2.getDuration();
+                    if (duration > 0) {
+                        const nudge = jump2NudgePatterns[currentJump2Pattern];
+                        const finalPosition = (duration * (jumpValue / 10)) + (duration * (nudge / 100));
+                        ytPlayer2.seekTo(Math.max(0, finalPosition), true);
+                        ytPlayer2.playVideo();
+                    }
+                }
+                Tone.Draw.schedule(() => {
+                    document.querySelectorAll('.step').forEach(s => s.classList.remove('playing'));
+                    document.querySelectorAll(`.track .step[data-step="${col}"]`).forEach(el => el.classList.add('playing'));
+                }, time);
+            }, Array.from(Array(16).keys()), '16n');
+
+            function play() {
+                Tone.start(); 
+                isPlaying = true;
+                Tone.Transport.start(); 
+                sequence.start(0);
+                document.getElementById('play-stop-btn').textContent = 'Stop';
+            }
+
+            function stop() {
+                isPlaying = false;
+                Tone.Transport.stop(); 
+                sequence.stop();
+                if (ytPlayer1 && typeof ytPlayer1.pauseVideo === 'function') ytPlayer1.pauseVideo();
+                if (ytPlayer2 && typeof ytPlayer2.pauseVideo === 'function') ytPlayer2.pauseVideo();
+                document.querySelectorAll('.step.playing').forEach(el => el.classList.remove('playing'));
+                document.getElementById('play-stop-btn').textContent = 'Play';
+            }
+
+            function setupEventListeners() {
+                document.getElementById('play-stop-btn').addEventListener('click', () => isPlaying ? stop() : play());
+                document.addEventListener('keydown', (event) => {
+                    if (event.code === 'Space') {
+                        event.preventDefault();
+                        document.getElementById('play-stop-btn').click();
+                    }
+                    // --- Arrow Key Listeners ---
+                    if (event.code === 'ArrowRight') {
+                        event.preventDefault();
+                        let nextPattern = (currentJump1Pattern + 1) % NUM_PATTERNS;
+                        switchPattern(true, nextPattern);
+                    } else if (event.code === 'ArrowLeft') {
+                        event.preventDefault();
+                        let nextPattern = (currentJump1Pattern - 1 + NUM_PATTERNS) % NUM_PATTERNS;
+                        switchPattern(true, nextPattern);
+                    } else if (event.code === 'ArrowUp') {
+                        event.preventDefault();
+                        let nextPattern = (currentJump2Pattern + 1) % NUM_PATTERNS;
+                        switchPattern(false, nextPattern);
+                    } else if (event.code === 'ArrowDown') {
+                        event.preventDefault();
+                        let nextPattern = (currentJump2Pattern - 1 + NUM_PATTERNS) % NUM_PATTERNS;
+                        switchPattern(false, nextPattern);
+                    }
+                });
+                setupTempoKnob();
+                setupModal();
+                setupSynthVolumeKnob('kick-volume-knob', synths.Kick, 0);
+                setupSynthVolumeKnob('closed_hat-volume-knob', synths.Closed_Hat, -6);
+                setupSynthVolumeKnob('clap-volume-knob', synths.Clap, 0);
+                document.getElementById('save-session-btn').addEventListener('click', saveSession);
+                document.getElementById('load-session-input').addEventListener('change', loadSession);
+                setupNudgeKnob('jump1-nudge-knob', true);
+                setupNudgeKnob('jump2-nudge-knob', false);
+                setupPatternKnob('jump1-pattern-knob', true);
+                setupPatternKnob('jump2-pattern-knob', false);
+                setupPitchKnob('closed_hat-pitch-knob', synths._filters.Closed_Hat, 3000, 8000, 15000);
+                setupPitchKnob('clap-pitch-knob', synths._filters.Clap, 800, 1500, 4000);
+
+                document.addEventListener('mousemove', globalHandleMove);
+                document.addEventListener('touchmove', globalHandleMove, { passive: false });
+                document.addEventListener('mouseup', globalHandleEnd);
+                document.addEventListener('touchend', globalHandleEnd);
+            }
+            
+            function saveSession() {
+                const sessionData = {
+                    player1Url: document.getElementById('youtube-url-1').value,
+                    player2Url: document.getElementById('youtube-url-2').value,
+                    patterns: {
+                        jump1: jump1Patterns,
+                        jump2: jump2Patterns,
+                        jump1Knobs: jump1KnobPatterns,
+                        jump2Knobs: jump2KnobPatterns,
+                        drum: drumSequence,
+                    },
+                    volumes: {
+                        jump1: ytPlayer1 ? ytPlayer1.getVolume() : 100,
+                        jump2: ytPlayer2 ? ytPlayer2.getVolume() : 100,
+                        kick: synths.Kick.volume.value,
+                        closedHat: synths.Closed_Hat.volume.value,
+                        clap: synths.Clap.volume.value,
+                    },
+                    nudgePatterns: {
+                        jump1: jump1NudgePatterns,
+                        jump2: jump2NudgePatterns,
+                    },
+                    currentPatterns: {
+                        jump1: currentJump1Pattern,
+                        jump2: currentJump2Pattern,
+                    },
+                    filterFreqs: {
+                        closedHat: synths._filters.Closed_Hat.frequency.value,
+                        clap: synths._filters.Clap.frequency.value,
+                    },
+                    tempo: Tone.Transport.bpm.value,
+                };
+                const jsonString = JSON.stringify(sessionData, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'ok-v-100-session.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            function loadSession(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const sessionData = JSON.parse(e.target.result);
+                        restoreSession(sessionData);
+                    } catch (error) {
+                        console.error("Error parsing session file:", error);
+                        // Using a custom modal for this in a real app would be better
+                        console.log("Could not load session file.");
+                    }
+                };
+                reader.readAsText(file);
+                event.target.value = '';
+            }
+            
+            function restoreSession(data) {
+                document.getElementById('youtube-url-1').value = data.player1Url || '';
+                document.getElementById('youtube-url-2').value = data.player2Url || '';
+                if (ytPlayer1) { document.getElementById('load-video-btn-1').click(); }
+                if (ytPlayer2) { document.getElementById('load-video-btn-2').click(); }
+                
+                jump1Patterns = data.patterns.jump1 || Array(NUM_PATTERNS).fill(null).map(() => Array(16).fill(false));
+                jump2Patterns = data.patterns.jump2 || Array(NUM_PATTERNS).fill(null).map(() => Array(16).fill(false));
+                jump1KnobPatterns = data.patterns.jump1Knobs || Array(NUM_PATTERNS).fill(null).map(() => Array(16).fill(0));
+                jump2KnobPatterns = data.patterns.jump2Knobs || Array(NUM_PATTERNS).fill(null).map(() => Array(16).fill(0));
+                drumSequence = data.patterns.drum || Array(instruments.length).fill(null).map(() => Array(16).fill(false));
+                
+                if (ytPlayer1) ytPlayer1.setVolume(data.volumes.jump1 || 100);
+                if (ytPlayer2) ytPlayer2.setVolume(data.volumes.jump2 || 100);
+                synths.Kick.volume.value = data.volumes.kick !== undefined ? data.volumes.kick : 0;
+                synths.Closed_Hat.volume.value = data.volumes.closedHat !== undefined ? data.volumes.closedHat : -6;
+                synths.Clap.volume.value = data.volumes.clap !== undefined ? data.volumes.clap : 0;
+
+                // Load per-pattern nudge values or fall back to old format for backwards compatibility
+                if (data.nudgePatterns) {
+                    jump1NudgePatterns = data.nudgePatterns.jump1 || Array(NUM_PATTERNS).fill(0);
+                    jump2NudgePatterns = data.nudgePatterns.jump2 || Array(NUM_PATTERNS).fill(0);
+                } else if (data.nudgeValues) {
+                    // Old format compatibility: set the same nudge value for all patterns
+                    jump1NudgePatterns = Array(NUM_PATTERNS).fill(data.nudgeValues.jump1 || 0);
+                    jump2NudgePatterns = Array(NUM_PATTERNS).fill(data.nudgeValues.jump2 || 0);
+                } else {
+                    jump1NudgePatterns = Array(NUM_PATTERNS).fill(0);
+                    jump2NudgePatterns = Array(NUM_PATTERNS).fill(0);
+                }
+
+                currentJump1Pattern = data.currentPatterns ? data.currentPatterns.jump1 || 0 : 0;
+                currentJump2Pattern = data.currentPatterns ? data.currentPatterns.jump2 || 0 : 0;
+                
+                if (data.filterFreqs) {
+                    synths._filters.Closed_Hat.frequency.value = data.filterFreqs.closedHat || 8000;
+                    synths._filters.Clap.frequency.value = data.filterFreqs.clap || 1500;
+                }
+
+                Tone.Transport.bpm.value = data.tempo || 120;
+                
+                updateFullUI();
+            }
+
+            function updateFullUI() {
+                createGrid();
+                
+                setTimeout(() => { 
+                    if(ytPlayer1) setupPlayerVolumeKnob('jump1-volume-knob', ytPlayer1);
+                    if(ytPlayer2) setupPlayerVolumeKnob('jump2-volume-knob', ytPlayer2);
+                }, 500);
+
+                setupSynthVolumeKnob('kick-volume-knob', synths.Kick, synths.Kick.volume.value);
+                setupSynthVolumeKnob('closed_hat-volume-knob', synths.Closed_Hat, synths.Closed_Hat.volume.value);
+                setupSynthVolumeKnob('clap-volume-knob', synths.Clap, synths.Clap.volume.value);
+                setupTempoKnob();
+                setupNudgeKnob('jump1-nudge-knob', true);
+                setupNudgeKnob('jump2-nudge-knob', false);
+                setupPatternKnob('jump1-pattern-knob', true);
+                setupPatternKnob('jump2-pattern-knob', false);
+                setupPitchKnob('closed_hat-pitch-knob', synths._filters.Closed_Hat, 3000, 8000, 15000);
+                setupPitchKnob('clap-pitch-knob', synths._filters.Clap, 800, 1500, 4000);
+            }
+
+            function globalHandleMove(e) {
+                if (!activeKnobUpdate) return;
+                e.preventDefault();
+                const y = e.touches ? e.touches[0].clientY : e.clientY;
+                const deltaY = knobStartData.startY - y;
+                activeKnobUpdate(knobStartData.startValue, false, deltaY);
+            }
+
+            function globalHandleEnd() {
+                if (!activeKnobUpdate) return;
+                activeKnobUpdate = null;
+                document.body.style.cursor = 'default';
+            }
+            
+            function setupKnobInteraction(knobElement, onUpdate) {
+                const handleStart = (e) => {
+                    const y = e.touches ? e.touches[0].clientY : e.clientY;
+                    knobStartData.startY = y;
+                    knobStartData.startValue = onUpdate(null, true);
+                    activeKnobUpdate = onUpdate;
+                    document.body.style.cursor = 'ns-resize';
+                };
+                knobElement.addEventListener('mousedown', handleStart);
+                knobElement.addEventListener('touchstart', handleStart, { passive: true });
+            }
+            
+            function setupSynthVolumeKnob(knobId, synth, initialDb) {
+                const knob = document.getElementById(knobId);
+                const indicator = knob.querySelector('.volume-knob-indicator');
+                const valueDisplay = document.getElementById(knobId.replace('knob', 'value'));
+                const update = (startDb, getValue, deltaY) => {
+                    const minDb = -48, maxDb = 6;
+                    if (getValue) return synth.volume.value;
+                    const newDb = startDb + deltaY * 0.2;
+                    const clampedDb = Math.max(minDb, Math.min(maxDb, newDb));
+                    synth.volume.value = clampedDb;
+                    const percent = (clampedDb - minDb) / (maxDb - minDb);
+                    const angle = percent * 270 - 135;
+                    indicator.style.transform = `rotate(${angle}deg)`;
+                    valueDisplay.textContent = `${clampedDb.toFixed(0)} dB`;
+                };
+                update(initialDb, false, 0);
+                setupKnobInteraction(knob, update);
+            }
+            
+            function setupPlayerVolumeKnob(knobId, player) {
+                const knob = document.getElementById(knobId);
+                const indicator = knob.querySelector('.volume-knob-indicator');
+                const valueDisplay = document.getElementById(knobId.replace('knob', 'value'));
+                const update = (startVol, getValue, deltaY) => {
+                    if (getValue) return player.getVolume();
+                    const newVol = startVol + deltaY * 0.5;
+                    const clampedVol = Math.max(0, Math.min(100, newVol));
+                    player.setVolume(clampedVol);
+                    const percent = clampedVol / 100;
+                    const angle = percent * 270 - 135;
+                    indicator.style.transform = `rotate(${angle}deg)`;
+                    valueDisplay.textContent = `${Math.round(clampedVol)}`;
+                };
+                update(player.getVolume(), false, 0);
+                setupKnobInteraction(knob, update);
+            }
+
+            function setupModal() {
+                const modal = document.getElementById('modal-container');
+                const link = document.getElementById('how-to-link');
+                const closeBtn = document.getElementById('close-modal');
+                link.onclick = () => { modal.style.display = "flex"; }
+                closeBtn.onclick = () => { modal.style.display = "none"; }
+                window.onclick = (event) => {
+                    if (event.target == modal) {
+                        modal.style.display = "none";
+                    }
+                }
+            }
+            
+            function setupJumpKnob(knob, index, knobValuesArray) {
+                const indicator = knob.querySelector('.jump-knob-indicator');
+                const stepContent = knob.nextElementSibling.querySelector('.step-content');
+                const update = (startValue, getValue, deltaY) => {
+                    if (getValue) return knobValuesArray[index];
+                    const continuousValue = startValue + deltaY * 0.05;
+                    const clampedValue = Math.max(0, Math.min(9, continuousValue));
+                    const notchedValue = Math.round(clampedValue);
+                    if (notchedValue !== knobValuesArray[index]) {
+                         knobValuesArray[index] = notchedValue;
+                         updateKnobDisplay(notchedValue);
+                    }
+                };
+                const updateKnobDisplay = (value) => {
+                    const angle = ((value / 9) * 270) - 135;
+                    indicator.style.transform = `rotate(${angle}deg)`;
+                    if (stepContent) { stepContent.textContent = Math.round(value); }
+                };
+                updateKnobDisplay(knobValuesArray[index]);
+                setupKnobInteraction(knob, update);
+            }
+
+            function setupTempoKnob() {
+                const knob = document.getElementById('knob');
+                const indicator = document.getElementById('knob-indicator');
+                const tempoValueDisplay = document.getElementById('tempo-value');
+                const update = (startTempo, getValue, deltaY) => {
+                    const minTempo = 60, maxTempo = 180;
+                    if (getValue) return Tone.Transport.bpm.value;
+                    const newTempo = startTempo + deltaY * 0.5;
+                    const tempo = Math.max(minTempo, Math.min(maxTempo, newTempo));
+                    Tone.Transport.bpm.value = tempo;
+                    const tempoRange = maxTempo - minTempo;
+                    const angle = ((tempo - minTempo) / tempoRange) * 270 - 135;
+                    indicator.style.transform = `rotate(${angle}deg)`;
+                    tempoValueDisplay.textContent = `${Math.round(tempo)} BPM`;
+                };
+                update(120, false, 0);
+                setupKnobInteraction(knob, update);
+            }
+
+            function setupNudgeKnob(knobId, isPlayer1) {
+                const knob = document.getElementById(knobId);
+                const indicator = knob.querySelector('.nudge-knob-indicator');
+                const valueDisplay = document.getElementById(knobId.replace('knob', 'value'));
+                const update = (startValue, getValue, deltaY) => {
+                    const min = -9.9, max = 9.9;
+                    const currentPattern = isPlayer1 ? currentJump1Pattern : currentJump2Pattern;
+                    const nudgeArray = isPlayer1 ? jump1NudgePatterns : jump2NudgePatterns;
+                    
+                    if (getValue) return nudgeArray[currentPattern];
+                    
+                    const newValue = startValue + deltaY * 0.05;
+                    const clampedValue = Math.max(min, Math.min(max, newValue));
+                    
+                    nudgeArray[currentPattern] = clampedValue;
+
+                    const percent = (clampedValue - min) / (max - min);
+                    const angle = percent * 270 - 135;
+                    indicator.style.transform = `rotate(${angle}deg)`;
+                    valueDisplay.textContent = `${clampedValue.toFixed(1)}%`;
+                };
+                
+                const currentPattern = isPlayer1 ? currentJump1Pattern : currentJump2Pattern;
+                const nudgeArray = isPlayer1 ? jump1NudgePatterns : jump2NudgePatterns;
+                update(nudgeArray[currentPattern], false, 0);
+                setupKnobInteraction(knob, update);
+            }
+
+            function switchPattern(isPlayer1, newIndex) {
+                if (isPlayer1) {
+                    if (newIndex === currentJump1Pattern) return;
+                    currentJump1Pattern = newIndex;
+                    createJumpTrack('jump_1-track', jump1Patterns[currentJump1Pattern], jump1KnobPatterns[currentJump1Pattern]);
+                    updatePatternKnobDisplay(true);
+                    updateNudgeKnobDisplay(true);
+                } else {
+                    if (newIndex === currentJump2Pattern) return;
+                    currentJump2Pattern = newIndex;
+                    createJumpTrack('jump_2-track', jump2Patterns[currentJump2Pattern], jump2KnobPatterns[currentJump2Pattern]);
+                    updatePatternKnobDisplay(false);
+                    updateNudgeKnobDisplay(false);
+                }
+            }
+
+            function updatePatternKnobDisplay(isPlayer1) {
+                const patternIndex = isPlayer1 ? currentJump1Pattern : currentJump2Pattern;
+                const knobId = isPlayer1 ? 'jump1-pattern-knob' : 'jump2-pattern-knob';
+                const knob = document.getElementById(knobId);
+                if (!knob) return;
+                const indicator = knob.querySelector('.pattern-knob-indicator');
+                const valueDisplay = document.getElementById(knobId.replace('knob', 'value'));
+                
+                const percent = patternIndex / (NUM_PATTERNS - 1);
+                const angle = percent * 270 - 135;
+                indicator.style.transform = `rotate(${angle}deg)`;
+                valueDisplay.textContent = `P ${patternIndex + 1}`;
+            }
+
+            function updateNudgeKnobDisplay(isPlayer1) {
+                const knobId = isPlayer1 ? 'jump1-nudge-knob' : 'jump2-nudge-knob';
+                const knob = document.getElementById(knobId);
+                if (!knob) return;
+                const indicator = knob.querySelector('.nudge-knob-indicator');
+                const valueDisplay = document.getElementById(knobId.replace('knob', 'value'));
+                
+                const currentPattern = isPlayer1 ? currentJump1Pattern : currentJump2Pattern;
+                const nudgeArray = isPlayer1 ? jump1NudgePatterns : jump2NudgePatterns;
+                const nudgeValue = nudgeArray[currentPattern];
+                
+                const min = -9.9, max = 9.9;
+                const percent = (nudgeValue - min) / (max - min);
+                const angle = percent * 270 - 135;
+                indicator.style.transform = `rotate(${angle}deg)`;
+                valueDisplay.textContent = `${nudgeValue.toFixed(1)}%`;
+            }
+
+            function setupPatternKnob(knobId, isPlayer1) {
+                const knob = document.getElementById(knobId);
+                const update = (startValue, getValue, deltaY) => {
+                    if (getValue) return isPlayer1 ? currentJump1Pattern : currentJump2Pattern;
+                    
+                    const newValue = startValue + deltaY * 0.035;
+                    const clampedValue = Math.max(0, Math.min(NUM_PATTERNS - 1, newValue));
+                    const notchedValue = Math.round(clampedValue);
+
+                    switchPattern(isPlayer1, notchedValue);
+                };
+                
+                updatePatternKnobDisplay(isPlayer1);
+                setupKnobInteraction(knob, update);
+            }
+
+            function setupPitchKnob(knobId, filter, minFreq, centerFreq, maxFreq) {
+                const knob = document.getElementById(knobId);
+                const indicator = knob.querySelector('.nudge-knob-indicator');
+                const valueDisplay = document.getElementById(knobId.replace('knob', 'value'));
+
+                const update = (startFreq, getValue, deltaY) => {
+                    if (getValue) return filter.frequency.value;
+                    
+                    const range = maxFreq - minFreq;
+                    // Adjust sensitivity: a 150px drag covers the full range
+                    const newFreq = startFreq + (deltaY * range / 150);
+                    const clampedFreq = Math.max(minFreq, Math.min(maxFreq, newFreq));
+                    filter.frequency.value = clampedFreq;
+
+                    // Update knob UI
+                    const percent = (clampedFreq - minFreq) / (maxFreq - minFreq);
+                    const angle = percent * 270 - 135;
+                    indicator.style.transform = `rotate(${angle}deg)`;
+                    
+                    // Update text display as a percentage relative to the center frequency
+                    const displayPercent = ((clampedFreq - centerFreq) / centerFreq) * 100;
+                    valueDisplay.textContent = `${displayPercent.toFixed(0)}%`;
+                };
+                
+                update(filter.frequency.value, false, 0);
+                setupKnobInteraction(knob, update);
+            }
+
+            createGrid();
+            setupEventListeners();
+        });
+    </script>
+</body>
+</html>
